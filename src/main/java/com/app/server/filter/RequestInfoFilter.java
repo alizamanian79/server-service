@@ -48,7 +48,7 @@ public class RequestInfoFilter implements Filter {
             ipCountryCache.put(ip, country);
         }
 
-        System.out.println("🌐 Request from IP: " + ip + " | Country: " + country);
+//        System.out.println("🌐 Request from IP: " + ip + " | Country: " + country);
 
         if (boycottCountries.contains(country)) {
 

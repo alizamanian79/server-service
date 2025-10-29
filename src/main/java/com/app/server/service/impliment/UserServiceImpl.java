@@ -2,12 +2,15 @@ package com.app.server.service.impliment;
 
 import com.app.server.dto.request.LoginRequestDto;
 import com.app.server.dto.request.RegisterRequestDto;
+import com.app.server.dto.request.UpdateUserRequestDto;
+import com.app.server.dto.response.CustomResponseDto;
 import com.app.server.dto.response.RegisterResponseDto;
 import com.app.server.exception.AppConflicException;
 import com.app.server.model.Role;
 import com.app.server.model.User;
 import com.app.server.repository.UserRepository;
 import com.app.server.service.UserService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -50,16 +53,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User loginUser(LoginRequestDto req) {
-        User user = userRepository.findUserByUsername(req.getUsername()).orElseThrow(() -> new UsernameNotFoundException(req.getUsername()+ " not found"));
-        if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
-            return null;
-        }else {
-            return user;
-        }
-    }
-
-    @Override
     public User findUserByUsername(String username) {
        User user = userRepository.findUserByUsername(username).orElseThrow(()->new UsernameNotFoundException("not found"));
        return user;
@@ -73,6 +66,23 @@ public class UserServiceImpl implements UserService {
         }
         return false;
     }
+
+
+
+    @Override
+    @Transactional
+    public User updateUser(UpdateUserRequestDto req, Long id) {
+        User existUser = userRepository.findUserById(id)
+                .orElseThrow(()->new UsernameNotFoundException("not found"));
+
+        existUser.setUsername(req.getUsername());
+        existUser.setPassword(passwordEncoder.encode(req.getPassword()));
+        existUser.setRoles(existUser.getRoles());
+
+        return userRepository.save(existUser);
+    }
+
+
 
 
 }

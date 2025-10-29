@@ -25,10 +25,11 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
-@EnableMethodSecurity(prePostEnabled = true, securedEnabled = true, jsr250Enabled = true)
+@EnableMethodSecurity(securedEnabled = true, jsr250Enabled = true)
 public class SecurityConfig {
 
     @Value("${app.client.host}")
@@ -39,16 +40,27 @@ public class SecurityConfig {
     private final JwtAccessTokenFilter jwtAccessTokenFilter;
     private final JwtRefreshTokenFilter jwtRefreshTokenFilter;
     private final CustomAuthEntryPoint unauthorizedHandler;
+    private final RequestInfoFilter requestInfoFilter;
 
     public SecurityConfig(@Lazy UsernamePasswordProvider usernamePasswordProvider,
                           @Lazy JwtAccessTokenFilter jwtAccessTokenFilter,
                           @Lazy JwtRefreshTokenFilter jwtRefreshTokenFilter,
-                          @Lazy CustomAuthEntryPoint unauthorizedHandler) {
+                          @Lazy CustomAuthEntryPoint unauthorizedHandler,
+                          @Lazy RequestInfoFilter requestInfoFilter
+    ) {
         this.usernamePasswordProvider = usernamePasswordProvider;
         this.jwtRefreshTokenFilter = jwtRefreshTokenFilter;
         this.jwtAccessTokenFilter = jwtAccessTokenFilter;
         this.unauthorizedHandler = unauthorizedHandler;
+        this.requestInfoFilter = requestInfoFilter;
     }
+
+
+    @Bean
+    public AuthenticationManager authenticationManager() {
+        return new ProviderManager(Arrays.asList(usernamePasswordProvider));
+    }
+
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -62,6 +74,7 @@ public class SecurityConfig {
                     ).permitAll();
                     auth.anyRequest().authenticated();
                 })
+
                 .addFilterBefore(jwtAccessTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtRefreshTokenFilter, UsernamePasswordAuthenticationFilter.class)
 
@@ -82,10 +95,7 @@ public class SecurityConfig {
         return new Argon2PasswordEncoder(16, 32, 1, 1 << 12, 3);
     }
 
-    @Bean
-    public AuthenticationManager authenticationManager() {
-        return new ProviderManager(List.of(usernamePasswordProvider));
-    }
+
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -106,11 +116,11 @@ public class SecurityConfig {
     }
 
     @Bean
-    public FilterRegistrationBean<RequestInfoFilter> requestInfoFilterRegistration(RequestInfoFilter filter) {
+    public FilterRegistrationBean<RequestInfoFilter> requestInfoFilterRegistration() {
         FilterRegistrationBean<RequestInfoFilter> registration = new FilterRegistrationBean<>();
-        registration.setFilter(filter);
-        registration.addUrlPatterns("/*"); // روی همه مسیرها اجرا میشه
-        registration.setOrder(1); // اولویت فیلتر (عدد کمتر یعنی زودتر اجرا میشه)
+        registration.setFilter(requestInfoFilter);
+        registration.addUrlPatterns("/*");
+        registration.setOrder(1);
         return registration;
     }
 

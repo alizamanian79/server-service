@@ -44,7 +44,7 @@ public class JwtRefreshTokenFilter extends OncePerRequestFilter {
                 User user  = userService.findUserByUsername(username);
 
                 UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(username, null, user.getAuthorities());
+                        new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
 
 

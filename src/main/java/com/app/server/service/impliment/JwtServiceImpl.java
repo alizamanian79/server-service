@@ -16,13 +16,11 @@ import java.util.stream.Collectors;
 @Service
 public class JwtServiceImpl implements JwtService {
 
-
     @Value("${jwt.access-token.expired-time.minutes}")
     private int accessTokenExpiredTime;
 
     @Value("${jwt.refresh-token.expired-time.day}")
     private int refreshTokenExpiredTime;
-
 
     @Value("${jwt.access-token-secret}")
     private String accessTokenSecret;
@@ -33,47 +31,28 @@ public class JwtServiceImpl implements JwtService {
     private Key accessTokenKey;
     private Key refreshTokenKey;
 
-    private  long ACCESS_TOKEN_EXP = 1000 * 60 ;
-    private  long REFRESH_TOKEN_EXP = 1000L * 60 * 60 * 24 ;
-
+    private long ACCESS_TOKEN_EXP;
+    private long REFRESH_TOKEN_EXP;
 
     @PostConstruct
     public void init() {
         accessTokenKey = Keys.hmacShaKeyFor(accessTokenSecret.getBytes());
         refreshTokenKey = Keys.hmacShaKeyFor(refreshTokenSecret.getBytes());
 
-
         ACCESS_TOKEN_EXP = accessTokenExpiredTime * 60L * 1000L;
         REFRESH_TOKEN_EXP = refreshTokenExpiredTime * 24L * 60L * 60L * 1000L;
     }
-
 
     @Override
     public String generateAccessToken(String subject, Collection<? extends GrantedAuthority> authorities) {
         return Jwts.builder()
                 .setSubject(subject)
                 .claim("type", "access-token")
-                .claim("authorities", populateAuthorities(authorities))
-                .claim("roles", populateRoles(authorities))
+                .claim("authorities", authorities.stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList()))
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_EXP))
                 .signWith(accessTokenKey, SignatureAlgorithm.HS256)
                 .compact();
-    }
-
-    @Override
-    public String parseAccessToken(String accessToken) {
-        try {
-            return Jwts.parserBuilder()
-                    .setSigningKey(accessTokenKey)
-                    .build()
-                    .parseClaimsJws(accessToken)
-                    .getBody()
-                    .getSubject();
-        } catch (JwtException e) {
-            // توکن نامعتبر یا منقضی شده
-            return null;
-        }
     }
 
     @Override
@@ -90,12 +69,25 @@ public class JwtServiceImpl implements JwtService {
     }
 
     @Override
+    public String parseAccessToken(String accessToken) {
+        try {
+            return Jwts.parserBuilder()
+                    .setSigningKey(accessTokenKey)
+                    .build()
+                    .parseClaimsJws(accessToken)
+                    .getBody()
+                    .getSubject();
+        } catch (JwtException e) {
+            return null;
+        }
+    }
+
+    @Override
     public String generateRefreshToken(String subject, Collection<? extends GrantedAuthority> authorities) {
         return Jwts.builder()
                 .setSubject(subject)
                 .claim("type", "refresh-token")
-                .claim("authorities", populateAuthorities(authorities))
-                .claim("roles", populateRoles(authorities))
+                .claim("authorities", authorities.stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList()))
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + REFRESH_TOKEN_EXP))
                 .signWith(refreshTokenKey, SignatureAlgorithm.HS256)
@@ -112,13 +104,13 @@ public class JwtServiceImpl implements JwtService {
                     .getBody();
 
             if (!"refresh-token".equals(claims.get("type"))) {
-                throw new IllegalArgumentException("Invalid refresh token");
+                throw new IllegalArgumentException("Invalid refresh token type");
             }
 
             String subject = claims.getSubject();
-
-            List<String> authorityStrings = claims.get("authorities", List.class);
-            Collection<GrantedAuthority> authorities = authorityStrings.stream()
+            @SuppressWarnings("unchecked")
+            List<String> authoritiesList = claims.get("authorities", List.class);
+            List<GrantedAuthority> authorities = authoritiesList.stream()
                     .map(SimpleGrantedAuthority::new)
                     .collect(Collectors.toList());
 
@@ -127,20 +119,5 @@ public class JwtServiceImpl implements JwtService {
         } catch (JwtException e) {
             throw new IllegalArgumentException("Invalid or expired refresh token", e);
         }
-    }
-
-
-    private List<String> populateRoles(Collection<? extends GrantedAuthority> authorities) {
-        return authorities.stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(auth -> auth.startsWith("ROLE_"))
-                .collect(Collectors.toList());
-    }
-
-    private List<String> populateAuthorities(Collection<? extends GrantedAuthority> authorities) {
-        return authorities.stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(auth -> !auth.startsWith("ROLE_"))
-                .collect(Collectors.toList());
     }
 }

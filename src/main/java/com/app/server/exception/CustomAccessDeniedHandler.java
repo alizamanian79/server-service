@@ -1,5 +1,6 @@
 package com.app.server.exception;
 
+import com.github.mfathi91.time.PersianDate;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -29,7 +30,7 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
         ErrorResponse responseBody = ErrorResponse.builder()
                 .message("دسترسی به این منبع غیرمجاز است")
                 .details("با ادمین تماس گرفته و درخواست تغییر نقش دهید")
-                .timestamp(new Date())
+                .timestamp(PersianDate.now())
                 .status(403)
                 .build();
 

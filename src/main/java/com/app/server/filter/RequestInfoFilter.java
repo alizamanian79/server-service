@@ -57,7 +57,7 @@ public class RequestInfoFilter implements Filter {
                     .message("Your country is in our boycott list")
                     .details("We hope both countries will improve relations")
                     .status(HttpStatus.FORBIDDEN.value())
-                    .timestamp(new Date())
+                    .timestamp(PersianDate.now())
                     .build();
 
             ObjectMapper mapper = new ObjectMapper();

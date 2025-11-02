@@ -1,5 +1,6 @@
 package com.app.server.exception;
 
+import com.github.mfathi91.time.PersianDate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -19,7 +20,7 @@ public class GlobalException {
                 .message(e.getMessage() !=null ? e.getMessage() : "تداخل در سیستم")
                 .details(e.getDetails() != null ? e.getDetails() : "در پردازش درخواست شما تعارضی به وجود آمده است.")
                 .status(HttpStatus.CONFLICT.value())
-                .timestamp(new Date())
+                .timestamp(PersianDate.now())
                 .build();
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
@@ -31,7 +32,7 @@ public class GlobalException {
                 .message(e.getMessage() !=null ? e.getMessage() : "نام کاربری یا رمز عبور صحیح نمیباشد")
                 .details(e.getDetails() != null ? e.getDetails() : "به صفحه احراز هویت مراجعه نمایید و مجدد احراز هویت کنید.")
                 .status(HttpStatus.CONFLICT.value())
-                .timestamp(new Date())
+                .timestamp(PersianDate.now())
                 .build();
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
@@ -49,7 +50,7 @@ public class GlobalException {
                 .message("درخواست نامعتبر است.")
                 .details(messages)
                 .status(HttpStatus.BAD_REQUEST.value())
-                .timestamp(new Date())
+                .timestamp(PersianDate.now())
                 .build();
 
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);

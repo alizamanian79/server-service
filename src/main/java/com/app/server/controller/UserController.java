@@ -6,6 +6,7 @@ import com.app.server.dto.response.LoginResponseDto;
 import com.app.server.model.User;
 import com.app.server.service.JwtService;
 import com.app.server.service.UserService;
+import com.github.mfathi91.time.PersianDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -58,7 +59,7 @@ public class UserController {
                 .message("اطلاعات با موفقیت به روزرسانی شد")
                 .access_token(accessToken)
                 .refresh_token(refreshToken)
-                .timestamp(new Date())
+                .timestamp(PersianDate.now())
                 .build();
 
         return ResponseEntity.ok(response);

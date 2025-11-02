@@ -8,6 +8,7 @@ import com.app.server.exception.AppUnAuthorizedException;
 import com.app.server.model.User;
 import com.app.server.service.UserService;
 import com.app.server.service.JwtService;
+import com.github.mfathi91.time.PersianDate;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -56,8 +57,10 @@ public class AuthController {
                     .message("ورود با موفقیت انجام شد")
                     .access_token(accessToken)
                     .refresh_token(refreshToken)
-                    .timestamp(new Date())
+                    .timestamp(PersianDate.now())
                     .build();
+
+
 
             return ResponseEntity.ok(response);
 

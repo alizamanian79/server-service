@@ -12,14 +12,15 @@ import com.app.server.repository.UserRepository;
 import com.app.server.service.UserService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 
 @Service
@@ -28,6 +29,12 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public Page<User> getAllUsers() {
+        Page<User> usersPage = userRepository.findAll(PageRequest.of(0, 2, Sort.by("id").ascending()));
+        return usersPage;
+    }
 
     @Override
     public RegisterResponseDto registerUser(RegisterRequestDto req) {
@@ -54,7 +61,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User findUserByUsername(String username) {
-       User user = userRepository.findUserByUsername(username).orElseThrow(()->new UsernameNotFoundException("not found"));
+       User user = userRepository.findUserByUsername(username).orElseThrow(()->new UsernameNotFoundException("کاربر با این نام کاربری پیدا نشد"));
        return user;
     }
 
@@ -79,6 +86,20 @@ public class UserServiceImpl implements UserService {
         existUser.setPassword(passwordEncoder.encode(req.getPassword()));
         existUser.setRoles(existUser.getRoles());
 
+        return userRepository.save(existUser);
+    }
+
+    @Override
+    public User findUserById(Long id) {
+        User user = userRepository.findUserById(id).orElseThrow(()->new UsernameNotFoundException("کاربری با این ایدی  پیدا نشد"));
+        return user;
+    }
+
+    @Transactional
+    @Override
+    public User changeUserRole(Long id, Set<Role> roles) {
+        User existUser = findUserById(id);
+        existUser.setRoles(roles);
         return userRepository.save(existUser);
     }
 

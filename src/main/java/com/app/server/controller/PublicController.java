@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PublicController {
 
 
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public String hello() {
         return "Hello World";

@@ -14,9 +14,7 @@ import java.util.Set;
 
 public interface UserService {
 
-    Page<User> getAllUsers();
-
-
+    List<User> getAllUsers();
     RegisterResponseDto registerUser(RegisterRequestDto req);
     User findUserByUsername(String username);
     Boolean existUserByUsername(String username);
@@ -24,4 +22,6 @@ public interface UserService {
     User findUserById(Long id);
 
     User changeUserRole(Long id, Set<Role> roles);
+
+    Object deleteUserById(Long id);
 }

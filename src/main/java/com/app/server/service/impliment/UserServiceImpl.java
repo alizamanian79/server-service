@@ -1,15 +1,16 @@
 package com.app.server.service.impliment;
 
-import com.app.server.dto.request.LoginRequestDto;
 import com.app.server.dto.request.RegisterRequestDto;
 import com.app.server.dto.request.UpdateUserRequestDto;
 import com.app.server.dto.response.CustomResponseDto;
 import com.app.server.dto.response.RegisterResponseDto;
 import com.app.server.exception.AppConflicException;
+import com.app.server.exception.AppUnAuthorizedException;
 import com.app.server.model.Role;
 import com.app.server.model.User;
 import com.app.server.repository.UserRepository;
 import com.app.server.service.UserService;
+import com.github.mfathi91.time.PersianDate;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -31,9 +32,9 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public Page<User> getAllUsers() {
-        Page<User> usersPage = userRepository.findAll(PageRequest.of(0, 2, Sort.by("id").ascending()));
-        return usersPage;
+    public List<User> getAllUsers() {
+        List<User> users = userRepository.findAll();
+        return users;
     }
 
     @Override
@@ -61,7 +62,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User findUserByUsername(String username) {
-       User user = userRepository.findUserByUsername(username).orElseThrow(()->new UsernameNotFoundException("کاربر با این نام کاربری پیدا نشد"));
+       User user = userRepository.findUserByUsername(username).orElseThrow(()->new AppUnAuthorizedException( "کاربر با این نام کاربری پیدا نشد" ,"لیست کاربران را مجدد برسی نمایید"  ));
        return user;
     }
 
@@ -79,8 +80,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public User updateUser(UpdateUserRequestDto req, Long id) {
-        User existUser = userRepository.findUserById(id)
-                .orElseThrow(()->new UsernameNotFoundException("not found"));
+        User existUser = findUserById(id);
 
         existUser.setUsername(req.getUsername());
         existUser.setPassword(passwordEncoder.encode(req.getPassword()));
@@ -91,7 +91,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User findUserById(Long id) {
-        User user = userRepository.findUserById(id).orElseThrow(()->new UsernameNotFoundException("کاربری با این ایدی  پیدا نشد"));
+        User user = userRepository.findUserById(id).orElseThrow(()->new AppUnAuthorizedException("کاربری با این ایدی  پیدا نشد","لیست کاربران را مجدد برسی نمایید"));
         return user;
     }
 
@@ -103,7 +103,18 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(existUser);
     }
 
-
+    @Override
+    public Object deleteUserById(Long id) {
+       User user =  findUserById(id);
+       userRepository.delete(user);
+        CustomResponseDto res = CustomResponseDto.builder()
+                .message("کاربر با موفقیت حذف شد")
+                .details("")
+                .status(200)
+                .timestamp(PersianDate.now())
+        .build();
+        return res;
+    }
 
 
 }

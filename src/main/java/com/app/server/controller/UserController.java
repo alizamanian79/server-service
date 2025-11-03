@@ -2,13 +2,16 @@ package com.app.server.controller;
 
 import com.app.server.dto.request.RoleChangeRequest;
 import com.app.server.dto.request.UpdateUserRequestDto;
+import com.app.server.dto.response.CustomResponseDto;
 import com.app.server.dto.response.LoginResponseDto;
 import com.app.server.model.User;
 import com.app.server.service.JwtService;
 import com.app.server.service.UserService;
 import com.github.mfathi91.time.PersianDate;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,17 +32,35 @@ public class UserController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
-
+    // Retrerieve all users
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public ResponseEntity<?> getAllUsers() {
-            Page allUsers = userService.getAllUsers();
-            return new ResponseEntity<>(allUsers, HttpStatus.OK);
+            List<User> users = userService.getAllUsers();
+            return new ResponseEntity<>(users, HttpStatus.OK);
+    }
+
+    // Retrerieve by id
+    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getUserById(@PathVariable Long id) {
+       User user = userService.findUserById(id);
+       return new ResponseEntity<>(user, HttpStatus.OK);
     }
 
 
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteUserById(@PathVariable Long id) {
+        Object res = userService.deleteUserById(id);
+        return new ResponseEntity<>(res, HttpStatus.OK);
+    }
+
+
+
     // Update user
-    @PreAuthorize("#id == authentication.principal.id or hasAnyAuthority('EDIT') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
     @PutMapping("/{id}")
     public ResponseEntity<?> getCurrentUser(Authentication authentication,
                                             @PathVariable Long id,
@@ -65,9 +86,7 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-
-
-
+    // Retrerieve user roles
     @GetMapping("/{id}/role")
     public ResponseEntity<?> getUserRole(@PathVariable Long id) {
        User user = userService.findUserById(id);
@@ -93,6 +112,7 @@ public class UserController {
     }
 
 
+    // Set user roles
     @PutMapping("/{id}/role")
     public ResponseEntity<User> changeUserRole(
             @PathVariable Long id,

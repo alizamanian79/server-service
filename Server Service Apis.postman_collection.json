@@ -24,7 +24,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"username\": \"reza\",\r\n    \"password\": \"zamanian\"\r\n}",
+							"raw": "{\r\n    \"username\": \"amir\",\r\n    \"password\": \"zamanian\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -81,7 +81,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"username\": \"reza\",\r\n    \"password\": \"zamanian\",\r\n    \"refresh_token\": true\r\n}",
+							"raw": "{\r\n    \"username\": \"ali\",\r\n    \"password\": \"zamanian\",\r\n    \"refresh_token\": true\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -181,7 +181,11 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									""
+									"accessToken = pm.response.json().access_token;\r",
+									"refreshToken = pm.response.json().refresh_token;\r",
+									"\r",
+									"pm.collectionVariables.set(\"ACCESS_TOKEN\", accessToken);\r",
+									"pm.collectionVariables.set(\"REFRESH_TOKEN\", refreshToken);"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -215,7 +219,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"username\": \"ahmadreza\",\r\n    \"password\": \"zamanian\"\r\n}",
+							"raw": "{\r\n    \"username\": \"mohsen\",\r\n    \"password\": \"zamanian\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -223,7 +227,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{HOST}}/api/v1/users/52",
+							"raw": "{{HOST}}/api/v1/users/1",
 							"host": [
 								"{{HOST}}"
 							],
@@ -231,7 +235,7 @@
 								"api",
 								"v1",
 								"users",
-								"52"
+								"1"
 							]
 						}
 					},
@@ -354,7 +358,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{HOST}}/api/v1/users/528",
+							"raw": "{{HOST}}/api/v1/users/1",
 							"host": [
 								"{{HOST}}"
 							],
@@ -362,7 +366,7 @@
 								"api",
 								"v1",
 								"users",
-								"528"
+								"1"
 							]
 						}
 					},
@@ -488,7 +492,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{HOST}}/api/v1/users/1/role",
+							"raw": "{{HOST}}/api/v1/users/2/role",
 							"host": [
 								"{{HOST}}"
 							],
@@ -496,7 +500,7 @@
 								"api",
 								"v1",
 								"users",
-								"1",
+								"2",
 								"role"
 							]
 						}

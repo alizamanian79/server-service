@@ -3,7 +3,7 @@ version: "3.9"
 services:
   server-service:
     container_name: server-service
-    image: alizamanian/server-service:latest
+    image: alizamanian/server-service:v1.0.0
 #    build:
 #      context: .
 #      dockerfile: Dockerfile

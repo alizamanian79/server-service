@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService {
                 .build();
         userRepository.save(user);
         RegisterResponseDto registerResponseDto= RegisterResponseDto.builder()
-                .message("کاربر با نام"+"\s"+user.getUsername()+"\s"+"با موفقیت ایجاد شد")
+                .message("با موفقیت ایجاد شد" + "\s" +user.getUsername()+"\s"+"کاربر")
                 .status(HttpStatus.CREATED.value())
                 .details("خوش امدید")
                 .timestamp(new Date())
